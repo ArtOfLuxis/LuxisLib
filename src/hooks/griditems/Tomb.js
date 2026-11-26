@@ -1,6 +1,7 @@
 import {isGameRunning} from "../other/levelController.ts";
 import {executeActions} from "../../modules/JSONActionsSystem.ts";
 import {libProperties} from "../other/JSONs";
+import {wrapProperty} from "../../HookApi.ts";
 
 export function init(ctx) {
     ctx.events.on("engine:ready", () => {
@@ -68,12 +69,14 @@ export function init(ctx) {
             }
         })
 
-        // wrap property is really bugged and i have no idea how to do this otherwise
-        // ctx.unsafe.hooks.wrapProperty({
+        // wrapProperty({
         //     target: proto,
         //     key: "scale",
-        //     get: ({ thisArg, value }) => {
+        //     get: ({ thisArg, getNext }) => {
+        //         const value = getNext()
+        //
         //         if (thisArg.hypnotized) return -value
+        //
         //         return value
         //     }
         // })

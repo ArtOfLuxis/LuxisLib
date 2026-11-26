@@ -62,10 +62,8 @@ export function init(ctx) {
                 if (!deterministicPinatasEnabled) {
                     return callNext(...args)
                 }
+
                 const props = callNext(...args)
-
-                props.date_changed = true
-
                 for (const event of Object.values(props.events)) {
                     event.played_levels = []
                 }

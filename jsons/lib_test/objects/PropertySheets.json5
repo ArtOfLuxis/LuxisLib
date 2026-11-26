@@ -199,6 +199,8 @@
         "FastForwardSpeed": 3, // default value is 1.5
 
         "ImitaterSlotPlant": "wallnut", // default value is "imitater"
+
+        "BaseCostumeCost": 2500,
         "PutAllAvailableCostumesInShop": true,
 
         "MedalBoostAmount": 2,
@@ -396,37 +398,31 @@
           {
             "id": "sandbox",
             "name": "Sandbox",
-            "isCustom": true,
             "buttonWidth": 500
           },
           {
             "id": "sandbox_modern",
             "name": "Sandbox (Modern)",
-            "isCustom": true,
             "buttonWidth": 500
           },
           {
             "id": "custom_level_test",
             "name": "Level 1",
-            "isCustom": true,
             "buttonWidth": 500
           },
           {
             "id": "custom_level_test2",
             "name": "Level 2",
-            "isCustom": true,
             "buttonWidth": 500
           },
           {
             "id": "custom_level_test3",
             "name": "Level 3",
-            "isCustom": true,
             "buttonWidth": 500
           },
           {
             "id": "egypt8",
             "name": "Egypt 8",
-            "isCustom": false,
             "buttonWidth": 500
           },
         ],

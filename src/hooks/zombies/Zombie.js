@@ -2,6 +2,7 @@ import {libProperties} from "../other/JSONs"
 
 import {executeActions} from "../../modules/JSONActionsSystem.ts";
 import {isGameRunning} from "../other/levelController.ts";
+import {wrapProperty} from "../../HookApi.ts";
 
 const zombiePropDefaults = {}
 let wrapped = false
@@ -125,6 +126,7 @@ export function init(ctx) {
             "HurrikalePushSpeedMult": null,
             "MagnetHeadAbsorptionSpeed": null,
             "SunAbsorptionSpeed": null,
+            "SeedPacketModifications": null,
 
             "GlitteringDurationMultiplier": null,
             "PoisonDurationMultiplier": null,
@@ -361,6 +363,20 @@ export function init(ctx) {
             }
         })
 
+        wrapProperty({
+            target: proto,
+            key: "flying",
+            get: ({ thisArg, getNext }) => {
+                const value = getNext()
+
+                if (typeof thisArg.objdataOwn.ForceFlyingMode === "boolean") {
+                    return thisArg.objdataOwn.ForceFlyingMode
+                }
+
+                return value
+            }
+        })
+
 
         ctx.unsafe.hooks.wrapMethod({
             target: proto,
@@ -370,9 +386,6 @@ export function init(ctx) {
 
                 thisArg.___LuxisLibEMPCD = 0
                 thisArg.empPSD = undefined
-
-                if (typeof thisArg.objdataOwn.ForceFlyingMode === "boolean")
-                    thisArg.flying = thisArg.objdataOwn.ForceFlyingMode
 
                 if (thisArg.objdataOwn.TimeBeforeSelfExplode && isGameRunning()) {
                     thisArg.___LuxisLibSelfExploding = true

@@ -2,6 +2,7 @@
 import {loadCustomLevelApi} from "./hooks/other/JSONs.js";
 import {GPNContext} from "./tsclasses/api";
 import {wrapProperty, WrapPropertyArgs} from "./HookApi";
+import {wrapObjDataOwnPlant} from "./hooks/plants/Plant";
 
 interface ModExport {
     init?: (ctx: GPNContext) => void
@@ -20,7 +21,7 @@ const typescriptModules =
 declare global {
     interface Window {
         __luxisReloadScheduled?: boolean
-        __luxisLoadedThisDocument?: boolean
+        __luxisLibLoadedThisDocument?: boolean
     }
 }
 
@@ -30,9 +31,9 @@ async function shouldForcePageReload(ctx: GPNContext): Promise<boolean> {
     }
 
     const firstLoadThisDocument =
-        window.__luxisLoadedThisDocument !== true
+        window.__luxisLibLoadedThisDocument !== true
 
-    window.__luxisLoadedThisDocument = true
+    window.__luxisLibLoadedThisDocument = true
 
     const navigation =
         performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined
@@ -310,13 +311,16 @@ export async function setup(ctx: GPNContext): Promise<void> {
     ctx.services.provide({
         id: "artofluxis.luxislib.api",
         version: "1.0.0",
-        capabilities: ["register-level", "wrap-property"],
+        capabilities: ["register-level", "wrap-property", "wrap-objdata-plant"],
         api: {
             registerLevel: (levelID: string, data: any) => {
                 loadCustomLevelApi(levelID, data)
             },
             wrapProperty(args: WrapPropertyArgs) {
                 return wrapProperty(args)
+            },
+            wrapObjDataOwnPlant(ctx: GPNContext, proto: any, keys: Record<string, any>) {
+                return wrapObjDataOwnPlant(ctx, proto, keys)
             }
         }
     })

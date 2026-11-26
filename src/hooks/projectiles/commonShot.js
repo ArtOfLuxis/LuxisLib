@@ -181,6 +181,7 @@ export function init(ctx) {
                         case "LobberProjectileSpread":
                         case "ProjectileSpread": {
                             thisArg[key] = value
+                            thisArg.scale = 0
                             thisArg.speedScale = 0
                             break
                         }
@@ -477,7 +478,8 @@ export function init(ctx) {
                 }
 
                 const speedScalePerSecond = thisArg.SpeedScalePerSecond
-                if (speedScalePerSecond) thisArg.speedScale += speedScalePerSecond * deltaTime
+                if (typeof speedScalePerSecond === "number")
+                    thisArg.speedScale += speedScalePerSecond * deltaTime
 
                 const angleChangePerSecond = thisArg.objdataOwn.AngleChangePerSecond
                 if (angleChangePerSecond) {
@@ -1013,6 +1015,41 @@ export function init(ctx) {
                 if (thisArg.enemyType === character.CharacterType.plant) {
                     thisArg.detectPlant(deltaTime, body)
                 }
+            }
+        })
+
+        ctx.unsafe.hooks.wrapMethod({
+            target: proto,
+            methodName: "rotate",
+            handler: ({ args, thisArg, callNext }) => {
+                const result = callNext(...args)
+
+                if (
+                    thisArg.speedScale < 0 &&
+                    thisArg.followRotation &&
+                    thisArg.currentFollowRotation()
+                ) {
+                    const velocity = thisArg.linearVelocity
+                    const direction = -1
+
+                    const effectiveX = velocity.x * direction
+                    const effectiveY = (velocity.y + thisArg.bodyLinearVelocity) * direction
+
+                    const scale = Math.abs(thisArg.scale)
+                    const isRight = effectiveX >= 0
+
+                    thisArg.scale = isRight ? scale : -scale
+
+                    let angle = Math.atan2(effectiveY, effectiveX) / Math.PI * 180
+
+                    if (!isRight) {
+                        angle += 180
+                    }
+
+                    thisArg.node.angle = angle
+                }
+
+                return result
             }
         })
 

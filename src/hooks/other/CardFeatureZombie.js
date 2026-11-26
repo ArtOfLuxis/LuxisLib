@@ -13,6 +13,84 @@ export function init(ctx) {
             target: proto,
             methodName: "cardGrouperZombie",
             priority: -10000,
+            handler: async ({thisArg, callNext, args}) => {
+                callNext(...args)
+
+                const db = thisArg.ca._plantDB
+
+                const original = db.___seedPacketOriginals ??= {
+                    scale: db.node.scale.clone(),
+                    position: db.node.position.clone(),
+                    color: db.color.clone(),
+                    material: db.customMaterial
+                }
+
+                db.node.scale = original.scale.clone()
+                db.node.setPosition(original.position)
+                db.color = original.color.clone()
+                db.customMaterial = original.material
+
+                const SeedPacketModifications = thisArg.Prop.SeedPacketModifications
+                if (!SeedPacketModifications) return
+
+                const scale = SeedPacketModifications.Scale
+                db.node.scale = new cc.Vec3(
+                    original.scale.x * (scale?.x ?? 1),
+                    original.scale.y * (scale?.y ?? 1),
+                    original.scale.z
+                )
+
+                const offset = SeedPacketModifications.Offset
+                db.node.setPosition(
+                    original.position.x + (offset?.x ?? 0),
+                    original.position.y + (offset?.y ?? 0),
+                    original.position.z
+                )
+
+                const color = SeedPacketModifications.Color
+                if (color) {
+                    let material = db.___seedPacketMaterial
+
+                    if (!material) {
+                        material = new cc.Material()
+                        material.initialize({
+                            effectAsset: Materials.materialRes.addColorEffect,
+                            defines: {
+                                USE_TEXTURE: true
+                            }
+                        })
+
+                        db.___seedPacketMaterial = material
+                    }
+
+                    const pass = material.passes[0]
+
+                    pass.setUniform(pass.getHandle("addColor"), new cc.Vec4(
+                        (color.r ?? 0) / 255,
+                        (color.g ?? 0) / 255,
+                        (color.b ?? 0) / 255,
+                        1
+                    ))
+
+                    pass.setUniform(pass.getHandle("saturation"), color.s ?? 0)
+                    pass.setUniform(pass.getHandle("holo"), color.holo ?? 0)
+
+                    db.customMaterial = material
+
+                    db.color = new cc.Color(
+                        original.color.r,
+                        original.color.g,
+                        original.color.b,
+                        original.color.a + (color.a ?? 0)
+                    )
+                }
+            }
+        })
+
+        ctx.unsafe.hooks.wrapMethod({
+            target: proto,
+            methodName: "cardGrouperZombie",
+            priority: -10000,
             handler: ({ thisArg, callNext, args }) => {
                 const result = callNext(...args)
 

@@ -74,12 +74,10 @@ export function init(ctx: GPNContext) {
                     thisArg.boost_progress.node.active = false
                     thisArg.boost_count_label.node.active = false
 
-                    thisArg.unlock_button.node.active =
-                        thisArg.medals_required_types.every(((t: any) => {
-                            const plantEnum =
-                                plants.plants.getPlantEnumWithPropByPlantTypes(args[0]).id
-                            return properties.getPlantProgressByID(plantEnum).medal
-                        }))
+                    thisArg.unlock_button.node.active = thisArg.medals_required_types.every((t: any) => {
+                        const plantEnum = plants.plants.getPlantEnumWithPropByPlantTypes([t]).id
+                        return properties.getPlantProgressByID(plantEnum).medal
+                    })
                 }
                 else {
                     const properties = playerproperties.AllPlayerProperties
