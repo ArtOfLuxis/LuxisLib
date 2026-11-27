@@ -39,12 +39,14 @@ export function init(ctx) {
                             plant.onMintBoostStart()
                         })
 
+                        const mintDurations = plants.plants.MintDuration
                         boostedFamilies.forEach((boostedFamily) => {
-                            plants.plants.MintDuration[boostedFamily] = Math.max(
+                            mintDurations[boostedFamily] = Math.max(
                                 thisArg.objdataOwn.Lifespan,
-                                plants.plants.MintDuration[boostedFamily]
+                                mintDurations[boostedFamily] ?? 0
                             )
                         })
+
                         boostedPlants.forEach((boostedPlant) => {
                             plants.plants.SpecificPlantMintDuration[boostedPlant] = Math.max(
                                 thisArg.objdataOwn.Lifespan,

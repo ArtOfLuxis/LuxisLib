@@ -1,4 +1,4 @@
-import {plantAnimations} from "./CardFeature.js";
+import {plantAnimations} from "./CardFeature.ts";
 
 export let zombieAnimations
 

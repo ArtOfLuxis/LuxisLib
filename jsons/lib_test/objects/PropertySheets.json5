@@ -389,7 +389,7 @@
             0.3
           ], // [x, y]
           "basePosition": [
-            490,
+            470,
             300
           ], // [x, y]
           "buttonSpacing": -34
@@ -398,33 +398,33 @@
           {
             "id": "sandbox",
             "name": "Sandbox",
-            "buttonWidth": 500
+            "buttonWidth": 700
           },
           {
             "id": "sandbox_modern",
             "name": "Sandbox (Modern)",
-            "buttonWidth": 500
+            "buttonWidth": 700
+          },
+          {
+            "id": "sandbox_column_like_you_see_em",
+            "name": "Sandbox (Column Like You See Em)",
+            "buttonWidth": 700
           },
           {
             "id": "custom_level_test",
             "name": "Level 1",
-            "buttonWidth": 500
+            "buttonWidth": 700
           },
           {
             "id": "custom_level_test2",
             "name": "Level 2",
-            "buttonWidth": 500
+            "buttonWidth": 700
           },
           {
             "id": "custom_level_test3",
             "name": "Level 3",
-            "buttonWidth": 500
-          },
-          {
-            "id": "egypt8",
-            "name": "Egypt 8",
-            "buttonWidth": 500
-          },
+            "buttonWidth": 700
+          }
         ],
         // zombies
         "ZombieInvisibilityPotionOpacity": 0.2, // default value is 0.5

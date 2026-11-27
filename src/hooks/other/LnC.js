@@ -22,7 +22,11 @@ export function init(ctx) {
             target: proto,
             methodName: "PlaceUIPlant",
             handler: ({args, thisArg, callNext}) => {
-                const currentCF = thisArg.UIInGame.currentCF
+                const currentCF = thisArg.UIInGame?.currentCF
+                if (!currentCF) {
+                    return callNext(...args)
+                }
+
                 if (!currentCF.TotalPlanted) {
                     currentCF.TotalPlanted = 0
                 }

@@ -1,0 +1,96 @@
+{
+  "#comment": "Sandbox",
+  "objects": [
+    {
+      "objclass": "LevelDefinition",
+      "objdata": {
+        "Description": "Sandbox",
+        "LevelNumber": 1,
+        "Loot": "RTID(NoLoot@LevelModules)",
+        "Modules": [
+          "RTID(EightiesZombossIntro@LevelModules)",
+          "RTID(AutoCollect@LevelModules)",
+          "RTID(DefaultSunDropperListenToLawn@LevelModules)",
+          "RTID(ZombiesDeadWinCon@LevelModules)",
+          "RTID(ColumnLikeYouSeeEm@CurrentLevel)",
+          "RTID(SeedBank@CurrentLevel)",
+          "RTID(DefaultZombieWinCondition@LevelModules)"
+        ],
+        "Name": "Sandbox (Column Like You See Em)",
+        "NameMultiLanguage": {
+          "en": "Sandbox (Column Like You See Em)",
+          "zh": "沙盒 (Column Like You See Em)"
+        },
+        "MusicType": "MiniGame_A",
+        "StageModule": "RTID(ModernStage@LevelModules)",
+        "StartingSun": 100,
+        "SandBoxMode": true,
+        "SandBoxWithoutAllLawns": true,
+        "WrittenBy": "ArtOfLuxis"
+      }
+    },
+    {
+      "aliases": [
+        "ColumnLikeYouSeeEm"
+      ],
+      "objclass": "LLSetColumnLikeYouSeeEm",
+      // you can also use LLEventUpdateColumnLikeYouSeeEm like a wave event the same way
+      "objdata": {
+        Lanes: [0, 1, 2, 3, 4],
+        Relative: false
+      }
+    },
+    {
+      "aliases": [
+        "SeedBank"
+      ],
+      "objclass": "SeedBankProperties",
+      "objdata": {
+        "SuppressObjectiveTip": true,
+        "PresetPlantList": [
+          {
+            "PlantType": "peashooter",
+            "Level": -1
+          },
+          {
+            "PlantType": "sunflower",
+            "Level": -1
+          },
+          {
+            "PlantType": "wallnut",
+            "Level": -1
+          },
+          {
+            "PlantType": "potatomine",
+            "Level": -1
+          },
+          {
+            "PlantType": "cabbagepult",
+            "Level": -1
+          },
+          {
+            "PlantType": "bloomerang",
+            "Level": -1
+          },
+          {
+            "PlantType": "iceburg",
+            "Level": -1
+          },
+          {
+            "PlantType": "gravebuster",
+            "Level": -1
+          }
+        ],
+        "SelectionMethod": "preset"
+      }
+    },
+    {
+      "aliases": [
+        "PowerupsTutorial"
+      ],
+      "objclass": "PowerupTutorialIntroProperties",
+      "objdata": {}
+    }
+  ],
+  "version": 1
+}

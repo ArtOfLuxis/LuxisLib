@@ -1,7 +1,7 @@
 import {libProperties} from "../other/JSONs"
 
 import {executeActions} from "../../modules/JSONActionsSystem.ts";
-import {isGameRunning} from "../other/levelController.ts";
+import {isGameRunning} from "../other/level/levelController.ts";
 import {wrapProperty} from "../../HookApi.ts";
 
 const zombiePropDefaults = {}

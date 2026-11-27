@@ -1,12 +1,13 @@
-import {isGameRunning} from "../other/levelController.ts";
+import {isGameRunning} from "../other/level/levelController.ts";
 import {executeActions} from "../../modules/JSONActionsSystem.ts";
-import {libProperties} from "../other/JSONs";
-import {wrapProperty} from "../../HookApi.ts";
+import {GPNContext} from "../../tsclasses/api.ts";
 
-export function init(ctx) {
+export function init(ctx: GPNContext) {
     ctx.events.on("engine:ready", () => {
         const tomb = ctx.unsafe.engine.getSystemModule("chunks:///_virtual/Tomb.ts")
         const proto = tomb.Tomb.prototype
+
+        const cc = ctx.unsafe.engine.getCc()
 
         const tombKeys = {
             "OnEnableActions": null,

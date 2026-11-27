@@ -1,5 +1,5 @@
-import {executeActions} from "../../modules/JSONActionsSystem.ts";
-import {GPNContext} from "../../tsclasses/api";
+import {GPNContext} from "../../../tsclasses/api.ts";
+import {executeActions} from "../../../modules/JSONActionsSystem.ts";
 
 export let isGameRunning: () => boolean
 
@@ -39,6 +39,8 @@ export function init(ctx: GPNContext) {
                         return thisArg.module_SetOnUpdateActions(obj.objdata)
                     case "LLSetOnStartActions":
                         return thisArg.module_SetOnStartActions(obj.objdata)
+                    case "LLSetColumnLikeYouSeeEm":
+                        return thisArg.module_SetColumnLikeYouSeeEm(obj.objdata)
                 }
 
                 return callNext(...args)
@@ -57,6 +59,10 @@ export function init(ctx: GPNContext) {
             this.OnUpdateActions = data.Actions
         }
 
+        proto.module_SetColumnLikeYouSeeEm = function (data: any) {
+            this.ColumnLikeYouSeeEm = data
+        }
+
         ctx.unsafe.hooks.wrapMethod({
             target: proto,
             methodName: "readWave",
@@ -66,6 +72,8 @@ export function init(ctx: GPNContext) {
                 switch (obj?.objclass) {
                     case "LLExecuteActions":
                         return thisArg.readWave_ExecuteActions(obj.objdata)
+                    case "LLEventUpdateColumnLikeYouSeeEm":
+                        return thisArg.module_SetColumnLikeYouSeeEm(obj.objdata)
                 }
 
                 return callNext(...args)

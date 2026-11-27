@@ -1,16 +1,18 @@
-import {zombieAnimations} from "./CardFeatureZombie.js";
-import {wrapProperty} from "../../HookApi.ts";
+import {zombieAnimations} from "./CardFeatureZombie.js"
+import {wrapProperty} from "../../HookApi.ts"
+import {GPNContext} from "../../tsclasses/api.ts";
 
-export let plantAnimations
+export let plantAnimations: string[] | undefined
 
-export function init(ctx) {
-    ctx.events.on("engine:ready", () => {
-        const cardFeature = ctx.unsafe.engine.getSystemModule("chunks:///_virtual/CardFeature.ts")
-        const square = ctx.unsafe.engine.getSystemModule("chunks:///_virtual/Square.ts")
+export function init(ctx: GPNContext) {
+    ctx.events.on("engine:ready", async () => {
+        const CardFeature = ctx.unsafe.engine.getSystemModule("chunks:///_virtual/CardFeature.ts")
+        const Square = ctx.unsafe.engine.getSystemModule("chunks:///_virtual/Square.ts")
         const Materials = ctx.unsafe.engine.getSystemModule("chunks:///_virtual/Materials.ts")
-        const proto = cardFeature.CardFeature.prototype
-
         const cc = ctx.unsafe.engine.getCc()
+        const proto = CardFeature.CardFeature.prototype
+
+        const hideMintIcons = await ctx.settings.get("hideMintIcons")
 
         wrapProperty({
             target: proto,
@@ -20,23 +22,25 @@ export function init(ctx) {
                 let sun = getNext()
 
                 const costOverride = thisArg.Prop.CostOverride
-                if (square.Square.component?.inLawnLnCs && costOverride) {
+
+                if (Square.Square.component?.inLawnLnCs && costOverride) {
                     let count = 0
 
                     if (costOverride.CounterMode === "OnField") {
-                        square.Square.getAllLnC().forEach((LnC) => {
-                            LnC.getAllPlants().forEach((plant) => {
+                        Square.Square.getAllLnC().forEach((LnC: any) => {
+                            LnC.getAllPlants().forEach((plant: any) => {
                                 if (plant.ID === thisArg.PF.ID) count++
                             })
                         })
                     } else if (costOverride.CounterMode === "TotalPlanted") {
                         count = thisArg.TotalPlanted ?? 0
                     } else {
-                        ctx.ui.toast("Unknown CounterMode", "error");
+                        ctx.ui.toast("Unknown CounterMode", "error")
                         ctx.log.error("Unknown CounterMode: " + costOverride.CounterMode)
                     }
 
                     const listSunCost = costOverride.ListSunCost
+
                     if (listSunCost?.length > 0) {
                         const index = Math.max(0, Math.min(Math.floor(count), listSunCost.length - 1))
                         const listCost = listSunCost[index]
@@ -44,8 +48,9 @@ export function init(ctx) {
                         if (typeof listCost === "number") sun = listCost
                     }
 
-                    if (typeof sun === "number")
+                    if (typeof sun === "number") {
                         sun += (costOverride.IncrementSunCost ?? 0) * count
+                    }
                 }
 
                 return sun ?? 0
@@ -56,12 +61,17 @@ export function init(ctx) {
             target: proto,
             methodName: "cardGrouperPlant",
             priority: -10000,
-            handler: async ({thisArg, callNext, args}) => {
-                callNext(...args)
+            handler: ({thisArg, callNext, args}) => {
+                thisArg.__luxisHideMintIcons = hideMintIcons === true
 
-                if (await ctx.settings.get("hideMintIcons")) {
-                    let s = cc.internal.ArmatureDisplay
-                    thisArg.node.getChildByName("Family").getComponent(s).playAnimation("Nope")
+                const result = callNext(...args)
+
+                if (hideMintIcons) {
+                    const armature = thisArg.node
+                        .getChildByName("Family")
+                        .getComponent(cc.internal.ArmatureDisplay)
+
+                    armature.playAnimation("Nope")
                 }
 
                 const db = thisArg.ca._plantDB
@@ -78,24 +88,30 @@ export function init(ctx) {
                 db.color = original.color.clone()
                 db.customMaterial = original.material
 
-                const SeedPacketModifications = thisArg.Prop.SeedPacketModifications
-                if (!SeedPacketModifications) return
+                const modifications = thisArg.Prop.SeedPacketModifications
 
-                const scale = SeedPacketModifications.Scale
+                if (!modifications) {
+                    return result
+                }
+
+                const scale = modifications.Scale
+
                 db.node.scale = new cc.Vec3(
                     original.scale.x * (scale?.x ?? 1),
                     original.scale.y * (scale?.y ?? 1),
                     original.scale.z
                 )
 
-                const offset = SeedPacketModifications.Offset
+                const offset = modifications.Offset
+
                 db.node.setPosition(
                     original.position.x + (offset?.x ?? 0),
                     original.position.y + (offset?.y ?? 0),
                     original.position.z
                 )
 
-                const color = SeedPacketModifications.Color
+                const color = modifications.Color
+
                 if (color) {
                     let material = db.___seedPacketMaterial
 
@@ -132,6 +148,8 @@ export function init(ctx) {
                         original.color.a + (color.a ?? 0)
                     )
                 }
+
+                return result
             }
         })
 
@@ -139,8 +157,8 @@ export function init(ctx) {
             target: proto,
             methodName: "cardGrouperPlant",
             priority: -10000,
-            handler: async ({thisArg, callNext, args}) => {
-                callNext(...args)
+            handler: ({thisArg, callNext, args}) => {
+                const result = callNext(...args)
 
                 const assets = cc.assetManager.assets._map
 
@@ -150,21 +168,21 @@ export function init(ctx) {
                 const zombieAsset = assets["52499037-3d67-4db4-a1c1-d5055559bc09"]
                 const zombieAtlas = assets["1460d3f3-5bba-411c-bad2-47aa2d6b278f"]
 
-                const db = thisArg.ca.__plantDB
-
-                const animations = db._armature?.animation?._animations;
+                const db = thisArg.ca._plantDB
+                const animations = db._armature?.animation?._animations
 
                 if (!plantAnimations) {
                     if (!animations) {
-                        return;
+                        return result
                     }
 
-                    plantAnimations = Object.keys(animations);
+                    plantAnimations = Object.keys(animations)
                 }
 
                 const animation = thisArg.PF._CARDSPRITENAME
                 let changed = false
-                if (!plantAnimations?.includes(animation) && zombieAnimations?.includes(animation)) {
+
+                if (!plantAnimations.includes(animation) && zombieAnimations?.includes(animation)) {
                     db._dragonAsset = zombieAsset
                     db._dragonAtlasAsset = zombieAtlas
                     changed = db._armatureName !== "Zombie"
@@ -180,6 +198,8 @@ export function init(ctx) {
                     db._buildArmature()
                     db.playAnimation(animation)
                 }
+
+                return result
             }
         })
     })
